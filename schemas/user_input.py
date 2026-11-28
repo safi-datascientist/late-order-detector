@@ -1,293 +1,121 @@
+
 from pydantic import BaseModel, Field
 from typing import Annotated
 
 
 class UserInput(BaseModel):
 
-    PO_ID: Annotated[
-        str,
-        Field(
-            ...,
-            description="Unique purchase order ID",
-            examples=["PO1000001"]
-        )
-    ]
-
-    Order_Date: Annotated[
-        str,
-        Field(
-            ...,
-            description="Date when the purchase order was placed",
-            examples=["2026-08-01"]
-        )
-    ]
-
-    Supplier_ID: Annotated[
-        str,
-        Field(
-            ...,
-            description="Unique supplier identifier",
-            examples=["SUP001"]
-        )
-    ]
-
-    Product_ID: Annotated[
-        str,
-        Field(
-            ...,
-            description="Unique product identifier",
-            examples=["PROD001"]
-        )
-    ]
-
-    Region: Annotated[
-        str,
-        Field(
-            ...,
-            description="Geographical region of the order",
-            examples=["North"]
-        )
-    ]
-
-    Product_Category: Annotated[
-        str,
-        Field(
-            ...,
-            description="Category of the ordered product",
-            examples=["Electronics"]
-        )
-    ]
-
-    Transport_Mode: Annotated[
-        str,
-        Field(
-            ...,
-            description="Mode of transportation",
-            examples=["Road"]
-        )
-    ]
-
-    Contract_Type: Annotated[
-        str,
-        Field(
-            ...,
-            description="Type of supplier contract",
-            examples=["Annual"]
-        )
-    ]
-
-    Priority: Annotated[
-        str,
-        Field(
-            ...,
-            description="Priority level of the purchase order",
-            examples=["High"]
-        )
-    ]
-
-    Expedite_Available: Annotated[
+    ID: Annotated[
         int,
-        Field(
-            ...,
-            description="Whether expedited delivery is available (0 = No, 1 = Yes)",
-            examples=[1]
-        )
+        Field(..., description="Unique shipment record ID", examples=[1001])
     ]
 
-    Order_Quantity: Annotated[
+    Country: Annotated[
+        str,
+        Field(..., description="Destination country", examples=["Nigeria"])
+    ]
+
+    Managed_By: Annotated[
+        str,
+        Field(..., description="Organization managing the shipment", examples=["PMO"])
+    ]
+
+    Fulfill_Via: Annotated[
+        str,
+        Field(..., description="Order fulfillment method", examples=["Direct Drop"])
+    ]
+
+    Vendor_INCO_Term: Annotated[
+        str,
+        Field(..., description="Vendor international commercial terms", examples=["EXW"])
+    ]
+
+    Shipment_Mode: Annotated[
+        str,
+        Field(..., description="Mode of shipment", examples=["Air"])
+    ]
+
+    Product_Group: Annotated[
+        str,
+        Field(..., description="Product group", examples=["ARV"])
+    ]
+
+    Sub_Classification: Annotated[
+        str,
+        Field(..., description="Product sub-classification", examples=["Adult"])
+    ]
+
+    Vendor: Annotated[
+        str,
+        Field(..., description="Vendor identifier or name", examples=["Vendor A"])
+    ]
+
+    Molecule_Test_Type: Annotated[
+        str,
+        Field(..., description="Molecule or test type", examples=["Test Kit"])
+    ]
+
+    Brand: Annotated[
+        str,
+        Field(..., description="Product brand", examples=["Brand A"])
+    ]
+
+    Dosage: Annotated[
+        str,
+        Field(..., description="Product dosage", examples=["10mg"])
+    ]
+
+    Dosage_Form: Annotated[
+        str,
+        Field(..., description="Product dosage form", examples=["Tablet"])
+    ]
+
+    Unit_of_Measure_Per_Pack: Annotated[
         int,
-        Field(
-            ...,
-            description="Quantity of products ordered",
-            examples=[150]
-        )
+        Field(..., description="Units of measurement per pack", examples=[30])
     ]
 
-    Unit_Cost_USD: Annotated[
-        float,
-        Field(
-            ...,
-            description="Unit cost of the product in USD",
-            examples=[45.75]
-        )
-    ]
-
-    Order_Value_USD: Annotated[
-        float,
-        Field(
-            ...,
-            description="Total order value in USD",
-            examples=[6862.50]
-        )
-    ]
-
-    Promised_Lead_Time_Days: Annotated[
+    Line_Item_Quantity: Annotated[
         int,
-        Field(
-            ...,
-            description="Number of days promised for delivery",
-            examples=[14]
-        )
+        Field(..., description="Quantity of line items ordered", examples=[500])
     ]
 
-    Supplier_Reliability_Score: Annotated[
+    Line_Item_Value: Annotated[
         float,
-        Field(
-            ...,
-            description="Supplier reliability score",
-            examples=[87.5]
-        )
+        Field(..., description="Total value of the line item", examples=[25000.0])
     ]
 
-    Supplier_On_Time_Rate: Annotated[
+    Pack_Price: Annotated[
         float,
-        Field(
-            ...,
-            description="Historical percentage of supplier deliveries made on time",
-            examples=[92.4]
-        )
+        Field(..., description="Price per pack", examples=[50.0])
     ]
 
-    Historical_Orders: Annotated[
-        int,
-        Field(
-            ...,
-            description="Number of historical orders from the supplier",
-            examples=[250]
-        )
-    ]
-
-    Historical_Late_Orders: Annotated[
-        int,
-        Field(
-            ...,
-            description="Number of historical orders delivered late",
-            examples=[18]
-        )
-    ]
-
-    Inventory_Coverage_Days: Annotated[
+    Unit_Price: Annotated[
         float,
-        Field(
-            ...,
-            description="Number of days of inventory coverage",
-            examples=[35.5]
-        )
+        Field(..., description="Price per individual unit", examples=[1.67])
     ]
 
-    Safety_Stock_Days: Annotated[
+    Manufacturing_Site: Annotated[
+        str,
+        Field(..., description="Product manufacturing location", examples=["Site A"])
+    ]
+
+    First_Line_Designation: Annotated[
+        str,
+        Field(..., description="First-line designation status", examples=["Yes"])
+    ]
+
+    Weight_Kilograms: Annotated[
         float,
-        Field(
-            ...,
-            description="Number of days of safety stock",
-            examples=[10.0]
-        )
+        Field(..., description="Shipment weight in kilograms", examples=[120.5])
     ]
 
-    Demand_Volatility: Annotated[
+    Freight_Cost_USD: Annotated[
         float,
-        Field(
-            ...,
-            description="Measure of demand volatility",
-            examples=[0.35]
-        )
+        Field(..., description="Freight cost in USD", examples=[450.0])
     ]
 
-    Supplier_Capacity_Utilization: Annotated[
+    Line_Item_Insurance_USD: Annotated[
         float,
-        Field(
-            ...,
-            description="Percentage of supplier production capacity currently utilized",
-            examples=[78.5]
-        )
-    ]
-
-    Raw_Material_Price_Change_Pct: Annotated[
-        float,
-        Field(
-            ...,
-            description="Percentage change in raw material prices",
-            examples=[5.25]
-        )
-    ]
-
-    Currency_Volatility_Pct: Annotated[
-        float,
-        Field(
-            ...,
-            description="Currency volatility percentage",
-            examples=[2.8]
-        )
-    ]
-
-    Port_Congestion_Index: Annotated[
-        float,
-        Field(
-            ...,
-            description="Index measuring port congestion",
-            examples=[45.2]
-        )
-    ]
-
-    Weather_Disruption_Index: Annotated[
-        float,
-        Field(
-            ...,
-            description="Index measuring weather-related disruption risk",
-            examples=[20.5]
-        )
-    ]
-
-    Geopolitical_Risk_Index: Annotated[
-        float,
-        Field(
-            ...,
-            description="Index measuring geopolitical risk",
-            examples=[15.7]
-        )
-    ]
-
-    Payment_Delay_Days: Annotated[
-        int,
-        Field(
-            ...,
-            description="Average payment delay in days",
-            examples=[5]
-        )
-    ]
-
-    Quality_Defect_Rate_Pct: Annotated[
-        float,
-        Field(
-            ...,
-            description="Percentage of products with quality defects",
-            examples=[1.8]
-        )
-    ]
-
-    Inspection_Delay_Days: Annotated[
-        int,
-        Field(
-            ...,
-            description="Number of days caused by inspection delays",
-            examples=[2]
-        )
-    ]
-
-    Actual_Lead_Time_Days: Annotated[
-        int,
-        Field(
-            ...,
-            description="Actual delivery lead time in days",
-            examples=[18]
-        )
-    ]
-
-    Delay_Days: Annotated[
-        int,
-        Field(
-            ...,
-            description="Number of days the order was delayed",
-            examples=[4]
-        )
+        Field(..., description="Insurance cost in USD", examples=[75.0])
     ]
