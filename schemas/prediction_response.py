@@ -1,18 +1,19 @@
+
 from pydantic import BaseModel, Field
 from typing import Dict
 
 
 class PredictionResponse(BaseModel):
 
-    PO_ID: str = Field(
+    ID: int = Field(
         ...,
-        description="Unique purchase order ID",
-        examples=["PO0122"]
+        description="Unique shipment record ID",
+        examples=[1001]
     )
 
     prediction: Dict[str, object] = Field(
         ...,
-        description="Prediction details including late delivery class, confidence score, and probability distribution",
+        description="Prediction details including late shipment class, confidence score, and probability distribution",
         examples=[
             {
                 "predicted": 1,
