@@ -21,6 +21,30 @@
 20  Weight (Kilograms)          6372 non-null   float64
 21  Freight Cost (USD)          6198 non-null   float64
 22  Line Item Insurance (USD)   10037 non-null  float64
-23  is_late                     10324 non-null  int64  
+23  is_late                     10324 non-null  int64           
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Index(['ID', 'Country', 'Managed By', 'Fulfill Via', 'Vendor INCO Term',
+       'Shipment Mode', 'Product Group', 'Sub Classification', 'Vendor',
+       'Molecule/Test Type', 'Brand', 'Dosage', 'Dosage Form',
+       'Unit of Measure (Per Pack)', 'Line Item Quantity', 'Line Item Value',
+       'Pack Price', 'Unit Price', 'Manufacturing Site',
+       'First Line Designation', 'Weight (Kilograms)', 'Freight Cost (USD)',
+       'Line Item Insurance (USD)', 'is_late'],
+      dtype='object')
 dtypes: float64(6), int64(4), object(14)
 memory usage: 1.9+ MB
