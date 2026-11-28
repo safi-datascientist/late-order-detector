@@ -1,8 +1,4 @@
-<class 'pandas.core.frame.DataFrame'>
-RangeIndex: 10324 entries, 0 to 10323
-Data columns (total 24 columns):
- #   Column                      Non-Null Count  Dtype  
----  ------                      --------------  -----  
+
  0   ID                          10324 non-null  int64  
  1   Country                     10324 non-null  object 
  2   Managed By                  10324 non-null  object 
