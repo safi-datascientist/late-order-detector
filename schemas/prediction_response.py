@@ -1,6 +1,5 @@
-
 from pydantic import BaseModel, Field
-from typing import Dict
+from typing import Dict, Any
 
 
 class PredictionResponse(BaseModel):
@@ -11,7 +10,7 @@ class PredictionResponse(BaseModel):
         examples=[1001]
     )
 
-    prediction: Dict[str, object] = Field(
+    prediction: Dict[str, Any] = Field(
         ...,
         description="Prediction details including late shipment class, confidence score, and probability distribution",
         examples=[

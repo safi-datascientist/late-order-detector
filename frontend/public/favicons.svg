@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">The Risk Shield</title>
+  <desc id="desc">A deep navy geometric shield with a teal checkmark and curved route line.</desc>
+  <defs>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#06234D"/>
+      <stop offset="1" stop-color="#073A68"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00BFB8"/>
+      <stop offset="1" stop-color="#22E5C1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <!-- Outer shield -->
+  <path d="M512 138 C420 194 319 246 255 289 Q246 292 246 304 L246 474 C246 705 361 884 512 978 C663 884 778 705 778 474 L778 304 Q778 292 769 289 C705 246 604 194 512 138Z" fill="#06234D"/>
+  <!-- Main shield face -->
+  <path d="M512 163 C425 215 333 261 278 296 L278 473 C278 683 377 842 512 929Z" fill="#06234D"/>
+  <path d="M512 163 C599 215 691 261 746 296 L746 473 C746 683 647 842 512 929Z" fill="#073A68"/>
+  <!-- Teal inner rim -->
+  <path d="M512 195 C430 244 349 283 306 325 L306 473 C306 661 391 803 512 882 C633 803 718 661 718 473 L718 325 C675 283 594 244 512 195Z" fill="none" stroke="url(#teal)" stroke-width="29" stroke-linejoin="round"/>
+  <!-- Check mark -->
+  <path d="M480 561 L600 440 Q607 433 614 440 L650 476 Q657 483 650 490 L486 655 Q478 663 470 655 L400 585 Q393 578 400 570 L436 534 Q443 527 450 534Z" fill="url(#teal)" transform="translate(30 -8)"/>
+  <!-- Route line and origin node -->
+  <path d="M462 762 C570 766 671 730 714 670 C739 635 744 594 744 560" fill="none" stroke="url(#teal)" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="461" cy="762" r="32" fill="url(#teal)"/>
+</svg>

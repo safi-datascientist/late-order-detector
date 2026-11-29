@@ -1,5 +1,46 @@
 
-const API_BASE = 'https://late-order-detector-fb509386.fastapicloud.dev';
+const API_BASE = "https://late-order-detector-fb509386.fastapicloud.dev";
+
+export type ShipmentInput = {
+  ID: number;
+  Country: string;
+  Managed_By: string;
+  Fulfill_Via: string;
+  Vendor_INCO_Term: string;
+  Shipment_Mode: string;
+  Product_Group: string;
+  Sub_Classification: string;
+  Vendor: string;
+  Molecule_Test_Type: string;
+  Brand: string;
+  Dosage: string;
+  Dosage_Form: string;
+  Unit_of_Measure_Per_Pack: number;
+  Line_Item_Quantity: number;
+  Line_Item_Value: number;
+  Pack_Price: number;
+  Unit_Price: number;
+  Manufacturing_Site: string;
+  First_Line_Designation: string;
+  Weight_Kilograms: number;
+  Freight_Cost_USD: number;
+  Line_Item_Insurance_USD: number;
+};
+
+export type PredictionResponse = {
+  ID?: number;
+  prediction?: {
+    predicted: number;
+    confidence?: number;
+    probabilities?: Record<string, number>;
+    late_probability?: number;
+  };
+  predicted?: number;
+  confidence?: number;
+  late_probability?: number;
+  message?: string;
+  [key: string]: unknown;
+};
 
 export type Analytics = {
   data_source: string;
@@ -71,8 +112,33 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+export async function predictShipment(
+  payload: ShipmentInput
+): Promise<PredictionResponse> {
+  const response = await fetch(`${API_BASE}/predict`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const detail =
+      typeof data.detail === "string"
+        ? data.detail
+        : JSON.stringify(data.detail ?? data);
+
+    throw new Error(detail || `Prediction failed: ${response.status}`);
+  }
+
+  return data as PredictionResponse;
+}
+
 export function fetchAnalytics(): Promise<Analytics> {
-  return getJson<Analytics>('/analytics');
+  return getJson<Analytics>("/analytics");
 }
 
 export function fetchOrders(
@@ -85,9 +151,9 @@ export function fetchOrders(
 }
 
 export function fetchApiHealth(): Promise<ApiHealth> {
-  return getJson<ApiHealth>('/health');
+  return getJson<ApiHealth>("/health");
 }
 
 export function fetchApiMetadata(): Promise<ApiMetadata> {
-  return getJson<ApiMetadata>('/metadata');
+  return getJson<ApiMetadata>("/metadata");
 }

@@ -6,6 +6,7 @@ import {
   fetchAnalytics,
   fetchOrders,
   fetchApiHealth,
+  predictShipment,
 } from './api';
 
 import type {
@@ -13,6 +14,7 @@ import type {
   ApiOrder,
   OrdersResponse,
   ApiHealth,
+  ShipmentInput,
 } from './api';
 
 import {
@@ -53,41 +55,32 @@ const API_BASE =
   'https://late-order-detector-fb509386.fastapicloud.dev';
 
 const initialForm = {
-  PO_ID: 'PO-2001',
-  Order_Date: '2026-10-18',
-  Supplier_ID: 'SUP-101',
-  Product_ID: 'PROD-501',
-  Region: 'North America',
-  Product_Category: 'Electronics',
-  Transport_Mode: 'Road',
-  Contract_Type: 'Annual',
-  Priority: 'High',
-  Expedite_Available: 'Yes',
-  Order_Quantity: '500',
-  Unit_Cost_USD: '25',
-  Order_Value_USD: '12500',
-  Promised_Lead_Time_Days: '7',
-  Supplier_Reliability_Score: '85',
-  Supplier_On_Time_Rate: '90',
-  Historical_Orders: '100',
-  Historical_Late_Orders: '12',
-  Inventory_Coverage_Days: '14',
-  Safety_Stock_Days: '5',
-  Demand_Volatility: '0.25',
-  Supplier_Capacity_Utilization: '75',
-  Raw_Material_Price_Change_Pct: '3',
-  Currency_Volatility_Pct: '1.5',
-  Port_Congestion_Index: '20',
-  Weather_Disruption_Index: '10',
-  Geopolitical_Risk_Index: '15',
-  Payment_Delay_Days: '2',
-  Quality_Defect_Rate_Pct: '1',
-  Inspection_Delay_Days: '1',
-  Actual_Lead_Time_Days: '7',
-  Delay_Days: '0',
+  ID: '1001',
+  Country: 'Nigeria',
+  Managed_By: 'PMO',
+  Fulfill_Via: 'Direct Drop',
+  Vendor_INCO_Term: 'EXW',
+  Shipment_Mode: 'Air',
+  Product_Group: 'ARV',
+  Sub_Classification: 'Adult',
+  Vendor: 'Vendor A',
+  Molecule_Test_Type: 'Test Kit',
+  Brand: 'Brand A',
+  Dosage: '10mg',
+  Dosage_Form: 'Tablet',
+  Unit_of_Measure_Per_Pack: '30',
+  Line_Item_Quantity: '500',
+  Line_Item_Value: '25000',
+  Pack_Price: '50',
+  Unit_Price: '1.67',
+  Manufacturing_Site: 'Site A',
+  First_Line_Designation: 'Yes',
+  Weight_Kilograms: '120.5',
+  Freight_Cost_USD: '450',
+  Line_Item_Insurance_USD: '75',
 };
 
-type FormValues = Record<string, string>;
+type FormValues = Record<keyof typeof initialForm, string>;
 
 type FormField = {
   name: keyof typeof initialForm;
@@ -144,163 +137,97 @@ const navItems: { label: string; icon: LucideIcon }[] = [
 
 const fieldGroups: FormGroup[] = [
   {
-    title: 'Order information',
+    title: 'Shipment information',
     fields: [
-      { name: 'PO_ID', label: 'Purchase order ID', type: 'text' },
-      { name: 'Order_Date', label: 'Order date', type: 'date' },
-      { name: 'Supplier_ID', label: 'Supplier ID', type: 'text' },
-      { name: 'Product_ID', label: 'Product ID', type: 'text' },
+      { name: 'ID', label: 'Shipment record ID', type: 'number' },
+      { name: 'Country', label: 'Destination country', type: 'text' },
+      { name: 'Managed_By', label: 'Managed by', type: 'text' },
+      { name: 'Fulfill_Via', label: 'Fulfillment method', type: 'text' },
       {
-        name: 'Region',
-        label: 'Region',
-        type: 'select',
-        options: [
-          'North America',
-          'East Asia',
-          'South Asia',
-          'Europe',
-          'Southeast Asia',
-          'Middle East',
-          'Africa',
-          'South America',
-          'Oceania',
-        ],
+        name: 'Vendor_INCO_Term',
+        label: 'Vendor INCO term',
+        type: 'text',
       },
       {
-        name: 'Product_Category',
-        label: 'Product category',
-        type: 'select',
-        options: [
-          'Electronics',
-          'Raw materials',
-          'Packaging',
-          'Machinery',
-          'Other',
-        ],
-      },
-      {
-        name: 'Transport_Mode',
-        label: 'Transport mode',
-        type: 'select',
-        options: ['Road', 'Air', 'Sea', 'Rail'],
-      },
-      {
-        name: 'Contract_Type',
-        label: 'Contract type',
-        type: 'select',
-        options: ['Annual', 'Monthly', 'One-time', 'Long-term'],
-      },
-      {
-        name: 'Priority',
-        label: 'Priority',
-        type: 'select',
-        options: ['Low', 'Medium', 'High', 'Critical'],
-      },
-      {
-        name: 'Expedite_Available',
-        label: 'Expedite available',
-        type: 'select',
-        options: ['Yes', 'No'],
+        name: 'Shipment_Mode',
+        label: 'Shipment mode',
+        type: 'text',
       },
     ],
   },
   {
-    title: 'Order and supplier metrics',
+    title: 'Product information',
     fields: [
-      { name: 'Order_Quantity', label: 'Order quantity', type: 'number' },
-      { name: 'Unit_Cost_USD', label: 'Unit cost (USD)', type: 'number' },
-      { name: 'Order_Value_USD', label: 'Order value (USD)', type: 'number' },
+      { name: 'Product_Group', label: 'Product group', type: 'text' },
       {
-        name: 'Promised_Lead_Time_Days',
-        label: 'Promised lead time (days)',
+        name: 'Sub_Classification',
+        label: 'Sub-classification',
+        type: 'text',
+      },
+      { name: 'Vendor', label: 'Vendor', type: 'text' },
+      {
+        name: 'Molecule_Test_Type',
+        label: 'Molecule / test type',
+        type: 'text',
+      },
+      { name: 'Brand', label: 'Brand', type: 'text' },
+      { name: 'Dosage', label: 'Dosage', type: 'text' },
+      { name: 'Dosage_Form', label: 'Dosage form', type: 'text' },
+      {
+        name: 'Unit_of_Measure_Per_Pack',
+        label: 'Units per pack',
         type: 'number',
       },
       {
-        name: 'Supplier_Reliability_Score',
-        label: 'Supplier reliability score',
+        name: 'Manufacturing_Site',
+        label: 'Manufacturing site',
+        type: 'text',
+      },
+      {
+        name: 'First_Line_Designation',
+        label: 'First-line designation',
+        type: 'text',
+      },
+    ],
+  },
+  {
+    title: 'Quantity, cost and logistics',
+    fields: [
+      {
+        name: 'Line_Item_Quantity',
+        label: 'Line item quantity',
         type: 'number',
       },
       {
-        name: 'Supplier_On_Time_Rate',
-        label: 'Supplier on-time rate (%)',
+        name: 'Line_Item_Value',
+        label: 'Line item value (USD)',
         type: 'number',
       },
       {
-        name: 'Historical_Orders',
-        label: 'Historical orders',
+        name: 'Pack_Price',
+        label: 'Pack price (USD)',
         type: 'number',
       },
       {
-        name: 'Historical_Late_Orders',
-        label: 'Historical late orders',
+        name: 'Unit_Price',
+        label: 'Unit price (USD)',
         type: 'number',
       },
       {
-        name: 'Inventory_Coverage_Days',
-        label: 'Inventory coverage (days)',
+        name: 'Weight_Kilograms',
+        label: 'Weight (kg)',
         type: 'number',
       },
       {
-        name: 'Safety_Stock_Days',
-        label: 'Safety stock (days)',
+        name: 'Freight_Cost_USD',
+        label: 'Freight cost (USD)',
         type: 'number',
       },
       {
-        name: 'Demand_Volatility',
-        label: 'Demand volatility',
+        name: 'Line_Item_Insurance_USD',
+        label: 'Insurance cost (USD)',
         type: 'number',
       },
-      {
-        name: 'Supplier_Capacity_Utilization',
-        label: 'Supplier capacity utilization (%)',
-        type: 'number',
-      },
-      {
-        name: 'Raw_Material_Price_Change_Pct',
-        label: 'Raw material price change (%)',
-        type: 'number',
-      },
-      {
-        name: 'Currency_Volatility_Pct',
-        label: 'Currency volatility (%)',
-        type: 'number',
-      },
-      {
-        name: 'Port_Congestion_Index',
-        label: 'Port congestion index',
-        type: 'number',
-      },
-      {
-        name: 'Weather_Disruption_Index',
-        label: 'Weather disruption index',
-        type: 'number',
-      },
-      {
-        name: 'Geopolitical_Risk_Index',
-        label: 'Geopolitical risk index',
-        type: 'number',
-      },
-      {
-        name: 'Payment_Delay_Days',
-        label: 'Payment delay (days)',
-        type: 'number',
-      },
-      {
-        name: 'Quality_Defect_Rate_Pct',
-        label: 'Quality defect rate (%)',
-        type: 'number',
-      },
-      {
-        name: 'Inspection_Delay_Days',
-        label: 'Inspection delay (days)',
-        type: 'number',
-      },
-      {
-        name: 'Actual_Lead_Time_Days',
-        label: 'Actual lead time (days)',
-        type: 'number',
-      },
-      { name: 'Delay_Days', label: 'Delay (days)', type: 'number' },
     ],
   },
 ];
@@ -395,7 +322,8 @@ function getPredictionView(result: unknown): PredictionView {
       ? (outer.prediction as Record<string, unknown>)
       : {};
 
-  const raw = nested.predicted;
+  const raw = nested.predicted ?? outer.predicted;
+
   let isLate: boolean | null = null;
 
   if (raw === 1 || raw === '1' || raw === true) {
@@ -415,7 +343,8 @@ function getPredictionView(result: unknown): PredictionView {
     }
   }
 
-  const confidenceValue = nested.confidence;
+  const confidenceValue =
+    nested.confidence ?? outer.confidence;
 
   let confidence: string | null = null;
 
@@ -435,7 +364,7 @@ function getPredictionView(result: unknown): PredictionView {
   }
 
   return {
-    orderId: String(outer.PO_ID ?? outer.po_id ?? 'N/A'),
+    orderId: String(outer.ID ?? nested.ID ?? 'N/A'),
     title:
       isLate === true
         ? 'Late Delivery Risk'
@@ -444,9 +373,9 @@ function getPredictionView(result: unknown): PredictionView {
           : 'Prediction Generated',
     description:
       isLate === true
-        ? 'The model predicts that this order may arrive late. Review supplier reliability, lead time, and potential disruptions.'
+        ? 'The model predicts that this shipment may arrive late. Review the shipment details and potential delivery risks.'
         : isLate === false
-          ? 'The model predicts that this order will arrive on time based on the submitted information.'
+          ? 'The model predicts that this shipment will arrive on time based on the submitted information.'
           : 'The model returned a prediction, but its delivery-status label could not be interpreted.',
     isLate,
     confidence,
@@ -570,7 +499,6 @@ function App() {
           },
         ]
       : []),
-
   ];
 
   const unreadCount = notifications.filter(
@@ -609,41 +537,29 @@ function App() {
     );
   }
 
-  async function handlePrediction(event: FormEvent<HTMLFormElement>) {
+  async function handlePrediction(
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
     setLoading(true);
     setPrediction(null);
     setApiError('');
 
-    const orderId = form.PO_ID || 'Unknown';
-
-    const numericFields = [
-      'Order_Quantity',
-      'Unit_Cost_USD',
-      'Order_Value_USD',
-      'Promised_Lead_Time_Days',
-      'Supplier_Reliability_Score',
-      'Supplier_On_Time_Rate',
-      'Historical_Orders',
-      'Historical_Late_Orders',
-      'Inventory_Coverage_Days',
-      'Safety_Stock_Days',
-      'Demand_Volatility',
-      'Supplier_Capacity_Utilization',
-      'Raw_Material_Price_Change_Pct',
-      'Currency_Volatility_Pct',
-      'Port_Congestion_Index',
-      'Weather_Disruption_Index',
-      'Geopolitical_Risk_Index',
-      'Payment_Delay_Days',
-      'Quality_Defect_Rate_Pct',
-      'Inspection_Delay_Days',
-      'Actual_Lead_Time_Days',
-      'Delay_Days',
-    ] as const;
+    const orderId = form.ID || 'Unknown';
 
     try {
-      const payload: Record<string, string | number> = { ...form };
+      const numericFields = [
+        'ID',
+        'Unit_of_Measure_Per_Pack',
+        'Line_Item_Quantity',
+        'Line_Item_Value',
+        'Pack_Price',
+        'Unit_Price',
+        'Weight_Kilograms',
+        'Freight_Cost_USD',
+        'Line_Item_Insurance_USD',
+      ] as const;
 
       for (const field of numericFields) {
         const value = form[field].trim();
@@ -651,48 +567,39 @@ function App() {
         if (value === '' || !Number.isFinite(Number(value))) {
           throw new Error(`Please enter a valid number for ${field}.`);
         }
-
-        payload[field] = Number(value);
       }
 
-      payload.Expedite_Available =
-        form.Expedite_Available === 'Yes' ? 1 : 0;
+      const payload: ShipmentInput = {
+        ID: Number(form.ID),
+        Country: form.Country.trim(),
+        Managed_By: form.Managed_By.trim(),
+        Fulfill_Via: form.Fulfill_Via.trim(),
+        Vendor_INCO_Term: form.Vendor_INCO_Term.trim(),
+        Shipment_Mode: form.Shipment_Mode.trim(),
+        Product_Group: form.Product_Group.trim(),
+        Sub_Classification: form.Sub_Classification.trim(),
+        Vendor: form.Vendor.trim(),
+        Molecule_Test_Type: form.Molecule_Test_Type.trim(),
+        Brand: form.Brand.trim(),
+        Dosage: form.Dosage.trim(),
+        Dosage_Form: form.Dosage_Form.trim(),
+        Unit_of_Measure_Per_Pack: Number(
+          form.Unit_of_Measure_Per_Pack
+        ),
+        Line_Item_Quantity: Number(form.Line_Item_Quantity),
+        Line_Item_Value: Number(form.Line_Item_Value),
+        Pack_Price: Number(form.Pack_Price),
+        Unit_Price: Number(form.Unit_Price),
+        Manufacturing_Site: form.Manufacturing_Site.trim(),
+        First_Line_Designation: form.First_Line_Designation.trim(),
+        Weight_Kilograms: Number(form.Weight_Kilograms),
+        Freight_Cost_USD: Number(form.Freight_Cost_USD),
+        Line_Item_Insurance_USD: Number(
+          form.Line_Item_Insurance_USD
+        ),
+      };
 
-      const response = await fetch(`${API_BASE}/predict`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const responseText = await response.text();
-      let data: unknown;
-
-      try {
-        data = responseText ? JSON.parse(responseText) : {};
-      } catch {
-        throw new Error(
-          `The API returned an invalid response (HTTP ${response.status}).`
-        );
-      }
-
-      if (!response.ok) {
-        let detail = `Prediction failed (HTTP ${response.status}).`;
-
-        if (
-          typeof data === 'object' &&
-          data !== null &&
-          'detail' in data
-        ) {
-          const apiDetail = (data as Record<string, unknown>).detail;
-
-          detail =
-            typeof apiDetail === 'string'
-              ? apiDetail
-              : JSON.stringify(apiDetail);
-        }
-
-        throw new Error(detail);
-      }
+      const data = await predictShipment(payload);
 
       setPrediction(data);
 
@@ -715,7 +622,7 @@ function App() {
           .toString(36)
           .slice(2, 8)}`,
         title: `Prediction: ${resultLabel}`,
-        message: `Order ${orderId}${confidenceText}`,
+        message: `Shipment ${orderId}${confidenceText}`,
         type:
           resultView.isLate === true
             ? 'warning'
@@ -738,7 +645,7 @@ function App() {
           .toString(36)
           .slice(2, 8)}`,
         title: 'Prediction failed',
-        message: `Order ${orderId}: ${errorMessage}`,
+        message: `Shipment ${orderId}: ${errorMessage}`,
         type: 'error',
         time: new Date().toLocaleString(),
         page: 'Predict delivery',
@@ -1149,7 +1056,7 @@ function App() {
         <div className="welcome-row">
           <div>
             <h1>Predict delivery risk</h1>
-            <p>Enter purchase order details to estimate late-delivery risk.</p>
+            <p>Enter shipment details to estimate late-delivery risk.</p>
           </div>
           <span className="model-chip">
             <ShieldCheck size={15} /> ML-powered
@@ -1204,7 +1111,7 @@ function App() {
               disabled={loading}
             >
               <Zap size={17} />
-              {loading ? 'Analyzing order...' : 'Predict delivery risk'}
+              {loading ? 'Analyzing shipment...' : 'Predict delivery risk'}
             </button>
           </form>
 
@@ -1214,7 +1121,7 @@ function App() {
             </div>
             <h2>Prediction result</h2>
             <p className="result-description">
-              Submit the order details to see your model&apos;s prediction.
+              Submit the shipment details to see your model&apos;s prediction.
             </p>
 
             {loading && (
@@ -1267,10 +1174,10 @@ function App() {
                 </p>
 
                 <div className="prediction-detail">
-                  <span>Purchase order</span>
+                  <span>Shipment ID</span>
                   <strong>
                     {predictionView.orderId === 'N/A'
-                      ? form.PO_ID
+                      ? form.ID
                       : predictionView.orderId}
                   </strong>
                 </div>
@@ -1292,7 +1199,7 @@ function App() {
                   }`}
                 >
                   {predictionView.isLate === true
-                    ? 'Action recommended: review this order.'
+                    ? 'Action recommended: review this shipment.'
                     : predictionView.isLate === false
                       ? 'No delay risk flagged by the model.'
                       : 'Verify the prediction output format in your API response.'}

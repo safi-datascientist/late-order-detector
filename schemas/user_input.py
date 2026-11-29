@@ -118,4 +118,8 @@ class UserInput(BaseModel):
     Line_Item_Insurance_USD: Annotated[
         float,
         Field(..., description="Insurance cost in USD", examples=[75.0])
+<<<<<<< Updated upstream
     ]
+=======
+    ]
+>>>>>>> Stashed changes
