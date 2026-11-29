@@ -4,7 +4,7 @@
 
 SupplyGuard is an end-to-end Machine Learning application designed to identify purchase orders at risk of late delivery. It combines a trained classification model with a FastAPI backend and a web-based dashboard to deliver predictions, delivery risk scores, probability estimates, and model health information.
 
-🌐 **Live Application:** [SupplyGuard](https://supplyguard-jjbxj5i58-acme-4a68.vercel.app/)
+🌐 **Live Application:** [SupplyGuard](https://supplyguard-bsjrdi8v9-acme-4a68.vercel.app)
 
 
 ---
