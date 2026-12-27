@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 
 import {
@@ -35,6 +35,7 @@ import {
   ShieldCheck,
   X,
   RefreshCw,
+  Play,
 } from 'lucide-react';
 
 import type { LucideIcon } from 'lucide-react';
@@ -53,6 +54,12 @@ import './App.css';
 
 const API_BASE =
   'https://late-order-detector-fb509386.fastapicloud.dev';
+
+const CURRENT_USER = {
+  name: 'SupplyGuard User',
+  role: 'Procurement analyst',
+  initials: 'SG',
+};
 
 const initialForm = {
   ID: '1001',
@@ -385,6 +392,7 @@ function getPredictionView(result: unknown): PredictionView {
 function App() {
   const [activePage, setActivePage] = useState('Overview');
   const [search, setSearch] = useState('');
+  const [demoOpen, setDemoOpen] = useState(false);
 
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -405,10 +413,14 @@ function App() {
   );
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [readNotifications, setReadNotifications] = useState<string[]>([]);
   const [predictionNotifications, setPredictionNotifications] = useState<
     Notification[]
   >([]);
+
+  const profileRef = useRef<HTMLDivElement>(null);
+  const notificationRef = useRef<HTMLDivElement>(null);
 
   const loadDashboardData = useCallback(async () => {
     setDataLoading(true);
@@ -464,6 +476,39 @@ function App() {
       void loadSettings();
     }
   }, [activePage, loadSettings]);
+
+  useEffect(() => {
+    function handlePointerDown(event: MouseEvent) {
+      const target = event.target as Node;
+
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setProfileOpen(false);
+      }
+
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(target)
+      ) {
+        setNotificationsOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setProfileOpen(false);
+        setNotificationsOpen(false);
+        setDemoOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const filteredOrders = orders.filter((order) =>
     `${order.id} ${order.supplier} ${order.category} ${order.status} ${order.orderDate}`
@@ -848,13 +893,25 @@ function App() {
             <h1>Supply chain overview</h1>
             <p>Monitor your deliveries and spot potential delays early.</p>
           </div>
-          <button
-            className="primary-button"
-            onClick={() => setActivePage('Predict delivery')}
-            type="button"
-          >
-            <Zap size={17} /> Predict an order
-          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => setDemoOpen(true)}
+            >
+              <Play size={17} />
+              Watch Demo
+            </button>
+
+            <button
+              className="primary-button"
+              onClick={() => setActivePage('Predict delivery')}
+              type="button"
+            >
+              <Zap size={17} /> Predict an order
+            </button>
+          </div>
         </div>
 
         {renderDataError()}
@@ -1497,7 +1554,7 @@ function App() {
               })}
             </span>
 
-            <div className="notification-wrapper">
+            <div className="notification-wrapper" ref={notificationRef}>
               <button
                 className="icon-button notification-trigger"
                 type="button"
@@ -1506,9 +1563,10 @@ function App() {
                 }`}
                 title="Notifications"
                 aria-expanded={notificationsOpen}
-                onClick={() =>
-                  setNotificationsOpen((previous) => !previous)
-                }
+                onClick={() => {
+                  setProfileOpen(false);
+                  setNotificationsOpen((previous) => !previous);
+                }}
               >
                 <Bell size={18} />
                 {unreadCount > 0 && (
@@ -1611,8 +1669,85 @@ function App() {
               )}
             </div>
 
-            <div className="user-avatar" title="SupplyGuard user">
-              SG
+            <div className="profile-wrapper" ref={profileRef}>
+              <button
+                type="button"
+                className="user-avatar"
+                aria-label="Open profile menu"
+                aria-haspopup="menu"
+                aria-expanded={profileOpen}
+                onClick={() => {
+                  setNotificationsOpen(false);
+                  setProfileOpen((previous) => !previous);
+                }}
+              >
+                {CURRENT_USER.initials}
+              </button>
+
+              {profileOpen && (
+                <div className="profile-dropdown" role="menu">
+                  <div className="profile-card">
+                    <span className="profile-card-avatar">
+                      {CURRENT_USER.initials}
+                    </span>
+                    <div>
+                      <strong>{CURRENT_USER.name}</strong>
+                      <span>{CURRENT_USER.role}</span>
+                    </div>
+                  </div>
+
+                  <div className="profile-status">
+                    <span
+                      className={`status-dot ${apiConnected ? 'ok' : 'down'}`}
+                    />
+                    API {apiConnected ? 'connected' : 'not confirmed'}
+                  </div>
+
+                  <div className="profile-menu">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setActivePage('Settings');
+                        setProfileOpen(false);
+                      }}
+                    >
+                      <SettingsIcon size={16} /> Settings
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        void loadDashboardData();
+                        setProfileOpen(false);
+                      }}
+                    >
+                      <RefreshCw size={16} /> Refresh dashboard data
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={filteredOrders.length === 0}
+                      onClick={() => {
+                        exportOrders();
+                        setProfileOpen(false);
+                      }}
+                    >
+                      <Download size={16} /> Export orders CSV
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        void handleApiStatusCheck();
+                        setProfileOpen(false);
+                      }}
+                    >
+                      <Activity size={16} /> Check API status
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -1673,6 +1808,99 @@ function App() {
           <span>Procurement delay risk monitoring</span>
         </footer>
       </main>
+
+      {/* Demo video modal */}
+      {demoOpen && (
+        <div
+          onClick={() => setDemoOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'rgba(15, 23, 42, 0.78)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="supplyguard-demo-title"
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '900px',
+              background: '#ffffff',
+              borderRadius: '16px',
+              padding: '22px',
+              boxShadow: '0 25px 80px rgba(0,0,0,0.3)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '16px',
+                marginBottom: '18px',
+              }}
+            >
+              <div>
+                <h2
+                  id="supplyguard-demo-title"
+                  style={{
+                    margin: '0 0 5px',
+                    fontSize: '21px',
+                    color: '#101827',
+                  }}
+                >
+                  SupplyGuard Demo
+                </h2>
+                <p
+                  style={{
+                    margin: 0,
+                    color: '#64748b',
+                    fontSize: '13px',
+                  }}
+                >
+                  See how SupplyGuard predicts delivery delays.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close demo"
+                onClick={() => setDemoOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <video
+              controls
+              autoPlay
+              playsInline
+              style={{
+                display: 'block',
+                width: '100%',
+                maxHeight: '70vh',
+                background: '#000000',
+                borderRadius: '10px',
+              }}
+            >
+              <source
+                src="/supplyguard-demo.mp4"
+                type="video/mp4"
+              />
+              Your browser does not support video playback.
+            </video>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

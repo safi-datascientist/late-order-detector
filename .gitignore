@@ -38,3 +38,6 @@ wheel-test/
 /modell.pkl
 /preprocessor.joblib
 /xgboost_model.json
+
+.venv/
+.env

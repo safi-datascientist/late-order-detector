@@ -206,3 +206,16 @@ code {
   color: #475569;
   background: #f1f5f9;
 }
+/* Global reset only. All app styling lives in App.css. */
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  text-align: left;
+  min-height: 100svh;
+}
+
+body {
+  margin: 0;
+}

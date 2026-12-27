@@ -29,7 +29,9 @@ app.add_middleware(
         "http://localhost:5173",
         "http://localhost:5177",
         "https://lateoreder.pages.dev",
-        "https://supplyguard-jjbxj5i58-acme-4a68.vercel.app"
+        "https://supplyguard-jjbxj5i58-acme-4a68.vercel.app",
+        "https://supplyguard-bsjrdi8v9-acme-4a68.vercel.app",
+        "https://supplyguard-71ye4f2xf-acme-4a68.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
