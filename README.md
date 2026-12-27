@@ -12,8 +12,9 @@ An end-to-end Machine Learning application that identifies purchase orders at ri
 [![Scikit-learn](https://img.shields.io/badge/Scikit--learn-Machine%20Learning-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-Classifier-189F4B?style=for-the-badge)](https://xgboost.readthedocs.io/)
+[![MCP](https://img.shields.io/badge/MCP-Server-000000?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](#-mcp-server-use-supplyguard-in-claude)
 
-[**Live Application**](https://supplyguard-71ye4f2xf-acme-4a68.vercel.app) · [Features](#-features) · [Architecture](#-architecture) · [Tech Stack](#-tech-stack) · [Model Details](#-machine-learning-model) · [Quick Start](#-quick-start) · [API Reference](#-api-reference) · [Roadmap](#-roadmap)
+[**Live Application**](https://supplyguard-71ye4f2xf-acme-4a68.vercel.app) · [Features](#-features) · [Architecture](#-architecture) · [Tech Stack](#-tech-stack) · [Model Details](#-machine-learning-model) · [MCP Server](#-mcp-server-use-supplyguard-in-claude) · [Quick Start](#-quick-start) · [API Reference](#-api-reference) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -48,6 +49,7 @@ SupplyGuard combines predictive analytics with an interactive dashboard to make 
 | 🔌 | **API Health Monitoring** | Checks backend availability and model loading status. |
 | 🛡️ | **Input Validation** | Validates incoming prediction data and handles invalid requests. |
 | 📊 | **Interactive Visualizations** | Uses Plotly to explore risk distributions and relevant metrics. |
+| 💬 | **MCP Server** | Lets Claude call SupplyGuard from a chat. |
 
 ---
 
@@ -60,21 +62,15 @@ The frontend communicates with the FastAPI backend, which validates incoming pur
 ```mermaid
 flowchart TD
     U["👤 User"] --> F["SupplyGuard Web Dashboard"]
-
     F -->|"Purchase-order input"| API["FastAPI Backend"]
-
+    C["💬 Claude"] -->|"MCP"| S["SupplyGuard MCP Server"]
+    S --> API
     API --> V["Input Validation"]
-
     V --> P["Preprocessing Pipeline"]
-
     P --> M["XGBoost Classifier"]
-
     M --> R["Prediction + Probability"]
-
     R --> API
-
     API -->|"JSON Response"| F
-
     F --> D["Risk Score + Dashboard"]
 ```
 
@@ -102,6 +98,7 @@ flowchart TD
 | **Dashboard** | Web-based frontend |
 | **Visualizations** | Plotly |
 | **API Communication** | Requests |
+| **MCP Server** | FastMCP |
 | **Frontend Hosting** | Vercel |
 | **Backend Deployment** | FastAPI Cloud |
 | **Containerization** | Docker (optional) |
@@ -138,8 +135,6 @@ The project uses the **Supply Chain Management System (SCMS)** dataset.
 
 ### Prediction Classes
 
-SupplyGuard predicts one of two delivery outcomes:
-
 | Class | Prediction |
 |---:|---|
 | `0` | 🟢 On Time |
@@ -148,8 +143,6 @@ SupplyGuard predicts one of two delivery outcomes:
 ### Prediction Probability
 
 The model also provides class probabilities that can be used to estimate delivery risk.
-
-For example:
 
 ```json
 {
@@ -167,8 +160,6 @@ For example:
 *Illustrative response only. Actual predictions and probabilities depend on the input and trained model.*
 
 ### Delivery Risk Levels
-
-The dashboard can interpret the probability of late delivery using configured risk thresholds:
 
 | Late Probability | Risk Level |
 |---:|---|
@@ -208,8 +199,6 @@ Monitor backend connectivity, model availability, and reported version informati
 
 ## 📡 API Reference
 
-SupplyGuard provides REST API endpoints through FastAPI.
-
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/health` | Backend health and model status |
@@ -220,8 +209,6 @@ SupplyGuard provides REST API endpoints through FastAPI.
 ```http
 GET /health
 ```
-
-Checks backend availability and reports model status and version.
 
 Example response:
 
@@ -241,8 +228,6 @@ POST /predict
 
 Accepts purchase-order features and returns the predicted delivery class, confidence, and class probabilities.
 
-### Example Response
-
 ```json
 {
   "PO_ID": "PO1000001",
@@ -259,19 +244,163 @@ Accepts purchase-order features and returns the predicted delivery class, confid
 
 ### Interactive API Documentation
 
-FastAPI automatically generates Swagger documentation.
+When the backend is running locally, visit **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**.
 
-When the backend is running locally, visit:
+---
 
-**[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**
+## 🔌 MCP Server: Use SupplyGuard in Claude
 
-Use the interactive documentation to inspect request parameters, response schemas, and test endpoints.
+SupplyGuard is also available as an [MCP](https://modelcontextprotocol.io/) server, so you can check the API and score purchase orders from a Claude chat.
+
+**Remote server URL**
+
+```text
+https://supplyguard.fastmcp.app/mcp
+```
+
+### Apps and tools
+
+[![Claude](https://img.shields.io/badge/Claude-Web_App-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.ai/)
+[![Claude Desktop](https://img.shields.io/badge/Claude-Desktop_&_Mobile-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.com/download)
+[![Claude Code](https://img.shields.io/badge/Claude_Code-CLI-191919?style=for-the-badge&logo=anthropic&logoColor=white)](https://code.claude.com/docs/en/overview)
+[![FastMCP](https://img.shields.io/badge/FastMCP-Docs-000000?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://gofastmcp.com/)
+[![uv](https://img.shields.io/badge/uv-Install-DE5FE9?style=for-the-badge&logo=uv&logoColor=white)](https://docs.astral.sh/uv/getting-started/installation/)
+[![Node.js](https://img.shields.io/badge/Node.js-Download-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![GitHub](https://img.shields.io/badge/GitHub-Profile-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/safi-datascientist)
+[![Vercel](https://img.shields.io/badge/Vercel-Live_App-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://supplyguard-71ye4f2xf-acme-4a68.vercel.app)
+
+| Method | Where the server runs | Needs | Works in |
+|---|---|---|---|
+| 1. Custom connector | Hosted | A Claude account | Web, Desktop, Mobile |
+| 2. Local | Your computer | uv and this repository | Claude Desktop, Claude Code |
+| 3. Proxy | Hosted, reached through your computer | Node.js, or uv | Claude Desktop |
+
+### Method 1: Custom connector (easiest)
+
+1. Open [Claude](https://claude.ai/) or Claude Desktop.
+2. Go to **Customize → Connectors**.
+3. Click **+ Add → Add custom connector** (choose **Web** if asked).
+4. Enter the name `SupplyGuard` and the remote server URL above.
+5. Click **Continue** or **Add**, then **Connect** if shown.
+6. In a chat, check that the connector is turned on.
+
+Free accounts can add one custom connector. On Team and Enterprise plans, an owner adds it first under **Organization settings → Connectors**. Mobile apps can use a connector added on the web or desktop.
+
+**Claude Code** can use the same URL:
+
+```bash
+claude mcp add --transport http supplyguard https://supplyguard.fastmcp.app/mcp
+```
+
+### Method 2: Run the server locally
+
+Clone this repository (see [Quick Start](#-quick-start)). The MCP server file is `ever.py` in the project root. If it doesn't exist, create it:
+
+```python
+from fastmcp import FastMCP
+from app import app
+
+mcp = FastMCP.from_fastapi(app=app, name="SupplyGuard")
+
+if __name__ == "__main__":
+    mcp.run()
+```
+
+In Claude Desktop, open **Settings → Developer → Edit Config** and add this to `claude_desktop_config.json`. Replace the path with your project folder.
+
+```json
+{
+  "mcpServers": {
+    "supplyguard-local": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory", "C:\\path\\to\\SupplyGuard",
+        "--with", "fastmcp",
+        "--with-requirements", "requirements.txt",
+        "fastmcp", "run", "ever.py"
+      ]
+    }
+  }
+}
+```
+
+Quit Claude Desktop completely and open it again.
+
+For Claude Code, run this from the project folder:
+
+```bash
+claude mcp add supplyguard-local -- uv run --with fastmcp --with-requirements requirements.txt fastmcp run ever.py
+```
+
+### Method 3: Proxy to the remote server
+
+Claude Desktop starts a small local process that forwards requests to the hosted server. Use it if you want to configure the server in the config file instead of adding a connector. Choose **one** option.
+
+**Option A: `mcp-remote` (needs Node.js)**
+
+```json
+{
+  "mcpServers": {
+    "supplyguard-proxy": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://supplyguard.fastmcp.app/mcp"]
+    }
+  }
+}
+```
+
+**Option B: FastMCP proxy (Python)**
+
+Create `proxy.py` in the project folder:
+
+```python
+from fastmcp.server import create_proxy
+
+proxy = create_proxy(
+    "https://supplyguard.fastmcp.app/mcp",
+    name="SupplyGuard Proxy",
+)
+
+if __name__ == "__main__":
+    proxy.run()
+```
+
+Then add it to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "supplyguard-proxy": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory", "C:\\path\\to\\SupplyGuard",
+        "--with", "fastmcp",
+        "proxy.py"
+      ]
+    }
+  }
+}
+```
+
+Restart Claude Desktop after saving. If you use more than one option, put all entries inside the same `mcpServers` object.
+
+### Try it
+
+> Check the health of the SupplyGuard API.
+
+> Predict whether this purchase order will be late. Ask me for any missing details.
+
+### Troubleshooting
+
+- **Server not showing:** check that the JSON is valid, then fully quit and reopen Claude Desktop.
+- **`uv` or `npx` not found:** use the full path. In PowerShell, `where.exe uv` or `where.exe npx` shows it.
+- **Model fails to load:** use the same scikit-learn and XGBoost versions that were used to train the model.
 
 ---
 
 ## 🚀 Quick Start
-
-Follow these instructions to run SupplyGuard locally.
 
 ### Prerequisites
 
@@ -283,19 +412,17 @@ Follow these instructions to run SupplyGuard locally.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git clone https://github.com/safi-datascientist/YOUR_REPOSITORY.git
 cd YOUR_REPOSITORY
 ```
 
-Replace the placeholders with your actual GitHub username and repository name.
+Replace `YOUR_REPOSITORY` with the repository name.
 
 ### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
-
-Activate it:
 
 **Windows PowerShell**
 
@@ -329,17 +456,7 @@ uvicorn app:app --reload --port 8000
 
 If your FastAPI application uses a different module or variable name, adjust the command accordingly.
 
-The local API will be available at:
-
-```text
-http://127.0.0.1:8000
-```
-
-Interactive API documentation:
-
-```text
-http://127.0.0.1:8000/docs
-```
+The local API will be available at `http://127.0.0.1:8000`, with documentation at `http://127.0.0.1:8000/docs`.
 
 ### 5. Start the Frontend
 
@@ -369,6 +486,8 @@ The following is an example project organization. Actual filenames may differ de
 SupplyGuard/
 │
 ├── app.py
+├── ever.py              # MCP server
+├── proxy.py             # Optional MCP proxy
 ├── requirements.txt
 ├── README.md
 │
@@ -411,13 +530,12 @@ SupplyGuard/
 
 ## 🚀 Deployment
 
-SupplyGuard uses separate deployment environments for the frontend and backend.
-
 | Component | Platform |
 |---|---|
 | Frontend | Vercel |
 | Backend API | FastAPI Cloud |
 | Model Inference | FastAPI service |
+| MCP Server | FastMCP hosting |
 
 ### Production Checklist
 
@@ -428,12 +546,11 @@ SupplyGuard uses separate deployment environments for the frontend and backend.
 - [ ] Test valid and invalid prediction inputs.
 - [ ] Confirm that class probabilities are returned correctly.
 - [ ] Verify that the dashboard displays actual backend responses.
+- [ ] Verify the MCP server from Claude.
 
 ---
 
 ## 🔮 Roadmap
-
-Potential improvements for future versions of SupplyGuard:
 
 - [ ] Database-backed prediction history.
 - [ ] Batch purchase-order predictions.
@@ -451,8 +568,6 @@ Potential improvements for future versions of SupplyGuard:
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome.
-
-To contribute:
 
 1. Fork the repository.
 2. Create a feature branch:
